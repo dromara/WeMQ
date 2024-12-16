@@ -123,7 +123,7 @@ wemq:
 ```
 
 ### 2.3 启动项目
-启动`mm-web`中的`WeMQApplication`，访问`http://<你的项目地址>:8080`即可
+启动`mm-web`中的`WeMQApplication`，访问`http://<你的项目地址>:8080`即可。
 
 初始账号密码为`admin`/`admin`
 
