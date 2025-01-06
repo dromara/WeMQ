@@ -9,6 +9,7 @@ import org.dromara.wemq.mapper.MqPageMapper;
 import org.dromara.wemq.mapper.NmqsMapper;
 import org.dromara.wemq.model.dto.MqPageDto;
 import org.dromara.wemq.model.pojo.MQPage;
+import org.dromara.wemq.model.pojo.MQParam;
 import org.dromara.wemq.model.pojo.NmqsToken;
 import org.dromara.wemq.model.vo.MQPageVo;
 import org.dromara.wemq.service.MqPageService;
@@ -199,5 +200,34 @@ public class MqPageServiceImpl extends ServiceImpl<MqPageMapper, MQPage> impleme
 
         //更新
         return mqPageMapper.updateById(mq);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int copy(Long id) {
+        MQPage mqPage = mqPageMapper.selectById(id);
+        if (mqPage == null){
+            return 0;
+        }
+
+        MQPage copy = new MQPage();
+        BeanUtils.copyProperties(mqPage, copy);
+        copy.setId(null);
+        copy.setPageName(mqPage.getPageName() + "_copy");
+
+        copy.setPageUrl(RandomUtil.randomString(12));
+
+        int insert = mqPageMapper.insert(copy);
+
+        mqParamService.selectByPageId(id).forEach(mqParam -> {
+            MQParam param = new MQParam();
+            BeanUtils.copyProperties(mqParam, param);
+
+            param.setId(null);
+
+            mqParamService.insert(param, copy.getId());
+        });
+
+        return insert;
     }
 }

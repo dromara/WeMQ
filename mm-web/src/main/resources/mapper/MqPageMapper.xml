@@ -125,24 +125,7 @@
         delete from mq_page where id = #{id}
     </delete>
 
-    <select id="selectById" resultType="MqPageDto" resultMap="mqPage">
-        select
-        page.*,
-        nmqs.name,
-        nmqs.token,
-        nmqs.mqtt_server,
-        nmqs.mqtt_port,
-        nmqs.mqtt_username,
-        nmqs.mqtt_password,
-        nmqs.protocol,
-        customer.id as customer_id,
-        customer.name as customer_name
-        from mq_page page
-        left join mq_customer_page mcp on page.id = mcp.page_id
-        left join mq_customer customer on mcp.customer_id = customer.id
-        left join mq_nmqs_token nmqs on page.nmqs_id = nmqs.id
-        where page.id = #{id}
-    </select>
+
 
     <select id="selectParamsByPageId" resultType="MQParam" parameterType="long">
         select mq_param.id,mq_param.message,mq_param.button,mq_param.sort from mq_param

@@ -56,4 +56,11 @@ public interface MqPageService extends IService<MQPage> {
      * @return
      */
     int updateTopic(MQPageVo mqPage);
+
+    /**
+     * 复制页面
+     * @param id
+     * @return
+     */
+    int copy(Long id);
 }

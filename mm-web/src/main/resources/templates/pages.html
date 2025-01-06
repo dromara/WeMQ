@@ -812,11 +812,12 @@
                 return `
                             <div style="display: flex; flex-direction: column;">
                                 <div>
-                                    <button onclick="showInfo(${d.id})" class="layui-btn layui-btn-primary layui-btn-xs">查看</button>
+
+                                    <button onclick="editInfo(${d.id})" class="layui-btn layui-btn-normal layui-btn-xs">编辑</button>
                                     <button onclick="showMessage(${d.id})" class="layui-btn layui-btn-warm layui-btn-xs">参数</button>
                                 </div>
                                 <div style="margin-top: 5px;">
-                                    <button onclick="editInfo(${d.id})" class="layui-btn layui-btn-normal layui-btn-xs">编辑</button>
+                                    <button onclick="copyPage(${d.id})" class="layui-btn layui-btn-primary layui-btn-xs">复制</button>
                                     <button onclick="deletePage(${d.id})" class="layui-btn layui-btn-danger layui-btn-xs">删除</button>
                                 </div>
                             </div>
@@ -892,67 +893,23 @@
       });
     });
 
-    let params = [];
-    function showInfo(row) {
-      $("#params_table").bootstrapTable("destroy");
-      let url = "/page/info/" + row;
-
-      $.ajax({
-        url: url,
-        type: "GET",
-        dataType: "json",
-        success: function (data) {
-          params = data.data;
-
-          $("#view_protocol").text(
-            params.settings.protocol === 0 ? "ws://" : "mqtt://"
-          );
-          $("#view_server").text(params.settings.mqttServer);
-          $("#view_port").text(params.settings.mqttPort);
-          $("#view_username").text(params.settings.mqttUsername);
-          $("#view_password").text(params.settings.mqttPassword);
-          $("#view_sendTopic").text(params.sendTopic);
-          $("#view_receiveTopic").text(params.receiveTopic);
-          $("#view_qos").text(params.qos);
-
-          layer.open({
-            type: 1,
-            area: ["800px", "600px"],
-            title: "调试页面详情",
-            content: $("#modal-showinfo"),
-          });
-        },
-      });
-
-      $("#params_table").bootstrapTable({
-        url: url, //请求后台的URL（*）
-        method: "GET",
-        responseHandler: function (res) {
-          return {
-            rows: res.data.mqParams,
-          };
-        },
-        columns: [
-          {
-            field: "id",
-            title: "ID",
-            align: "center",
-            valign: "middle",
-            sortable: true,
+    // 复制页面
+    function copyPage(id) {
+      layer.confirm("确定复制此页面吗？", function (index) {
+        $.ajax({
+          url: "/page/copy/" + id,
+          type: "POST",
+          dataType: "json",
+          success: function (data) {
+            if (data.code === 200) {
+              layer.msg("复制成功", { icon: 1 });
+              table.reload("page_list");
+            } else {
+              layer.msg(data.msg, { icon: 2 });
+            }
           },
-          {
-            field: "message",
-            title: "调试参数",
-            align: "center",
-            valign: "middle",
-          },
-          {
-            field: "button",
-            title: "按钮名称",
-            align: "center",
-            valign: "middle",
-          },
-        ],
+        });
+        layer.close(index);
       });
     }
 

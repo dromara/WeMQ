@@ -84,6 +84,13 @@ public class MqPageController {
     }
 
     @RepeatSubmit(interval = 1000, message = "请勿重复提交")
+    @PostMapping("/copy/{id}")
+    @ResponseBody
+    public AjaxResult copy(@PathVariable("id") Long id) {
+        return mqPageService.copy(id) > 0 ? AjaxResult.success() : AjaxResult.error();
+    }
+
+    @RepeatSubmit(interval = 1000, message = "请勿重复提交")
     @PostMapping("/{pageId}/param/add")
     @ResponseBody
     public AjaxResult addParam(@PathVariable("pageId") Long pageId, @RequestBody MQParam param) {
