@@ -14,6 +14,7 @@
 ![GitHub](https://img.shields.io/github/license/NicholasLD/WeMQ)
 [![star](https://gitee.com/nicholasld/WeMQ/badge/star.svg?theme=dark)](https://gitee.com/nicholasld/WeMQ/stargazers)
 [![fork](https://gitee.com/nicholasld/WeMQ/badge/fork.svg?theme=dark)](https://gitee.com/nicholasld/WeMQ/members)
+![star](https://gitcode.com/dromara/WeMQ/star/badge.svg)
 
 #### 项目截图：
 控制台
