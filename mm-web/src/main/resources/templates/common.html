@@ -213,6 +213,12 @@
                   />
                 </div>
               </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 120px">排序</label>
+                <div class="layui-input-block" style="margin-left: 120px">
+                  <input class="layui-input" style="width: 200px" id="edit_sort" name="edit_sort" placeholder="请输入整数，值越小越靠前" type="number" />
+                </div>
+              </div>
               <div class="layui-form-item" style="display: none">
                 <label class="layui-form-label" style="width: 120px"
                   >访问地址</label
@@ -456,6 +462,12 @@
                     required
                     type="text"
                   />
+                </div>
+              </div>
+              <div class="layui-form-item">
+                <label class="layui-form-label" style="width: 120px">排序</label>
+                <div class="layui-input-block" style="margin-left: 120px">
+                  <input class="layui-input" style="width: 200px" id="add_sort" name="add_sort" placeholder="请输入整数，值越小越靠前" type="number" />
                 </div>
               </div>
               <div class="layui-form-item" style="display: none">
@@ -1007,6 +1019,8 @@
               let params = data.data;
               $("#edit_id").val(params.id);
               $("#edit_name").val(params.pageName);
+              // 填充排序字段
+              $("#edit_sort").val(params.sort);
               $("#edit_filename").val(params.pageFileName);
               $("#edit_url").val(params.pageUrl);
               $("#edit_mqtt_sendTopic").val(params.sendTopic);
@@ -1108,6 +1122,7 @@
     function submitUpdate() {
       const id = $("#edit_id").val();
       const name = $("#edit_name").val();
+      const sort = $("#edit_sort").val();
       const url = $("#edit_url").val();
       const token = $("#edit_token").val();
       const sendTopic = $("#edit_mqtt_sendTopic").val();
@@ -1172,6 +1187,7 @@
         mqttPort: port,
         mqttUsername: username,
         mqttPassword: password,
+        sort: sort === "" || sort === undefined ? null : parseInt(sort),
       };
 
       $.ajax({
@@ -1252,6 +1268,8 @@
       $(
         "#add_name, #add_url, #add_filename, #add_mqtt_sendTopic, #add_mqtt_receiveTopic"
       ).val("");
+      // 清空排序输入
+      $("#add_sort").val("");
 
       // 获取token列表
       $.getJSON("/nmqs/list?pageNum=0&pageSize=0", function (data) {
@@ -1385,6 +1403,7 @@
         mqttPort: $("#add_port").val(),
         mqttUsername: $("#add_username").val(),
         mqttPassword: $("#add_password").val(),
+        sort: $("#add_sort").val() === "" || $("#add_sort").val() === undefined ? null : parseInt($("#add_sort").val()),
       };
       $.ajax({
         url: "/page/add",

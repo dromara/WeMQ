@@ -54,4 +54,6 @@ public class MQPageVo {
     private Integer mqttPort;
     private String mqttUsername;
     private String mqttPassword;
+
+    private Integer sort;
 }

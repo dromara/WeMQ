@@ -38,6 +38,7 @@ public class MqPageServiceImpl extends ServiceImpl<MqPageMapper, MQPage> impleme
     @Override
     public List<MqPageDto> select(Map<String, Object> params) {
         QueryWrapper<MQPage> queryWrapper = new QueryWrapper<>();
+        queryWrapper.orderByAsc("sort IS NULL", "sort");
         queryWrapper.orderByDesc("id");
 
         if (params != null){

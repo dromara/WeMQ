@@ -6,9 +6,8 @@
     <script th:src="@{/statics/jquery-1.12.4.min.js}"></script>
     <script th:src="@{/statics/tabler/tabler.min.js}"></script>
     <link rel="stylesheet" th:href="@{/statics/tabler/tabler.min.css}">
-    <link rel="stylesheet" type="text/css" th:href="@{/statics/bootstrap/table/bootstrap-table.min.css}">
-    <script th:src="@{/statics/bootstrap/table/bootstrap-table.min.js}"></script>
-    <script th:src="@{/statics/bootstrap/table/bootstrap-table-zh-CN.min.js}"></script>
+    <link rel="stylesheet" th:href="@{/statics/layui/layui.css}" />
+    <script th:src="@{/statics/layui/layui.js}"></script>
     <link rel="stylesheet" th:href="@{/statics/system/common.css}">
     <script th:src="@{/statics/layer/layer.js}"></script>
     <script th:src="@{/statics/system/common.js}"></script>
@@ -51,10 +50,9 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-body">
-                                <div class="table-responsive" style="height: 560px">
-                                    <table class="table table-vcenter" id="customer_table"></table>
+                                <div class="table-responsive">
+                                    <table class="layui-table" id="customer_table" lay-filter="customerTable"></table>
                                 </div>
-
                             </div>
                         </div>
                     </div>
@@ -64,64 +62,110 @@
     </div>
 </div>
 </body>
-<script>
+
+<!-- 操作列模板 -->
+<script type="text/html" id="operateTpl">
+    <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</button>
+</script>
+
+<script th:inline="none">
     //菜单class追加属性
     $(function () {
         $("#menu_customers").addClass("active");
     });
 
-    //模拟数据
-    let data = [];
-    for (let i = 0; i < 10; i++) {
-        let item = {
-            id:'id',
-            name:'customers'+i,
-            pages:10
-        }
-        data.push(item);
-    }
+    //使用layui表格
+    layui.use(['table'], function(){
+        var table = layui.table;
 
-    //渲染数据
-    $('#customer_table').bootstrapTable({
-        url: '/customer/list',                      //请求后台的URL（*）
-        method: 'GET',
-        pagination: true,
-        sidePagination: "server",
-        queryParams: function (params) {
-            return {
-                pageNum: params.offset + 1,
-                pageSize: params.limit,
+        //渲染表格
+        table.render({
+            elem: '#customer_table',
+            url: '/customer/list',
+            method: 'GET',
+            page: true,
+            limit: 10,
+            limits: [10, 20, 30, 50],
+            cols: [[
+                {field: 'id', title: 'ID', width: 80, sort: true, align: 'center'},
+                {field: 'name', title: '客户名称', align: 'center', edit: 'text'},
+                {field: 'sort', title: '排序', width: 100, sort: true, align: 'center', edit: 'text'},
+                {title: '操作', width: 180, align: 'center', toolbar: '#operateTpl'}
+            ]],
+            parseData: function(res){ //res 即为原始返回的数据
+                return {
+                    "code": res.code === 200 ? 0 : 1, //解析接口状态
+                    "msg": res.msg, //解析提示文本
+                    "count": res.data.total, //解析数据长度
+                    "data": res.data.rows //解析数据列表
+                };
+            },
+            request: {
+                pageName: 'pageNum',
+                limitName: 'pageSize'
+            },
+            done: function(){
+                // 单元格编辑事件
+                table.on('edit(customerTable)', function(obj){
+                    let update;
+                    var field = obj.field; // 得到字段
+                    var value = obj.value; // 得到修改后的值
+                    var data = obj.data; // 得到所在行所有键值
+
+                    // 值的校验
+                    if(value == null || value === ''){
+                        layer.msg('值不能为空', {icon: 2});
+                        // 还原单元格编辑之前的值
+                        update = {};
+                        update[field] = obj.oldValue; // 使用旧值
+                        obj.update(update);
+                        return;
+                    }
+                    if(field === 'sort'){
+                        if(!/^[0-9]*$/.test(value)){
+                            layer.msg('排序只能为数字', {icon: 2});
+                            // 还原单元格编辑之前的值
+                            update = {};
+                            update[field] = obj.oldValue; // 使用旧值
+                            obj.update(update);
+                            return;
+                        }
+                    }
+
+                    $.ajax({
+                        url: '/customer/update',
+                        type: 'post',
+                        data: JSON.stringify(data),
+                        dataType: 'json',
+                        contentType: "application/json",
+                        success: function(res){
+                            if(res.code !== 200){
+                                layer.msg(res.msg, {icon: 2});
+                                // 还原单元格编辑之前的值
+                                update = {};
+                                update[field] = obj.oldValue; // 使用旧值
+                                obj.update(update);
+                            } else {
+                                layer.msg('编辑成功', {icon: 1});
+                                // 重新加载表格
+                                layui.table.reload('customer_table');
+                            }
+                            console.log(data);
+                        }
+                    });
+                });
+            },
+        });
+
+        //监听工具条
+        table.on('tool(customerTable)', function(obj){
+            var data = obj.data;
+            if(obj.event === 'edit'){
+                editCustomer(data.id);
+            } else if(obj.event === 'delete'){
+                deleteCustomer(data.id);
             }
-        },
-        responseHandler: function (res) {
-            return {
-                "rows": res.data.rows,
-                "total": res.data.total
-            }
-        },
-        columns: [{
-            field: 'id',
-            title: 'ID',
-            align: 'center',
-            valign: 'middle',
-            width: 50
-        },{
-            field: 'name',
-            title: '客户名称',
-            align: 'center',
-            valign: 'middle',
-            width: 100
-        },{
-            field: 'operate',
-            title: '操作',
-            align: 'center',
-            valign: 'middle',
-            width: 100,
-            formatter: function (value, row, index) {
-                return '<button onclick="editCustomer('+ row.id +')" class="btn btn-primary btn-sm">编辑</button> ' +
-                        '<button onclick="deleteCustomer('+ row.id +')" class="btn btn-danger btn-sm">删除</button>';
-            }
-        }]
+        });
     });
 
     function addCustomer() {
@@ -140,7 +184,7 @@
                 success: function (res) {
                     if (res.code === 200) {
                         layer.msg('添加成功');
-                        $('#customer_table').bootstrapTable('refresh');
+                        layui.table.reload('customer_table');
                         layer.close(index)
                     } else {
                         layer.msg(res.msg);
@@ -153,20 +197,20 @@
         });
     }
 
-    function editCustomer(row) {
+    function editCustomer(id) {
         layer.prompt({title: '请输入新的客户名称', formType: 0}, function(pass, index){
             $.ajax({
                 url: '/customer/update',
                 type: 'POST',
                 contentType:'application/json;charset=UTF-8',
                 data: JSON.stringify({
-                    id: row,
+                    id: id,
                     name: pass
                 }),
                 success: function (res) {
                     if (res.code === 200) {
                         layer.msg('修改成功');
-                        $('#customer_table').bootstrapTable('refresh');
+                        layui.table.reload('customer_table');
                         layer.close(index)
                     } else {
                         layer.msg(res.msg);
@@ -179,17 +223,17 @@
         });
     }
 
-    function deleteCustomer(row) {
-        layer.confirm('确定删除 客户ID：' + row + ' ？', {
+    function deleteCustomer(id) {
+        layer.confirm('确定删除 客户ID：' + id + ' ？', {
             btn: ['确定','取消'] //按钮
         }, function(){
             $.ajax({
-                url: '/customer/delete/'+row,
+                url: '/customer/delete/'+id,
                 type: 'POST',
                 success: function (res) {
                     if (res.code === 200) {
                         layer.msg('删除成功');
-                        $('#customer_table').bootstrapTable('refresh');
+                        layui.table.reload('customer_table');
                     } else {
                         layer.msg(res.msg);
                     }
@@ -204,9 +248,11 @@
     }
 </script>
 <style>
-    .fixed-table-container {
-        height: 500px;
-        border: 1px solid #ddd;
+    .layui-table {
+        width: 100%;
+    }
+    .layui-table-view {
+        margin: 10px 0;
     }
 </style>
 </html>

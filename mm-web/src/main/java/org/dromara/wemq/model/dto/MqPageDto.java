@@ -51,4 +51,7 @@ public class MqPageDto implements Serializable {
 
     /** 页面参数 */
     private List<MQParam> mqParams;
+
+    /** 排序 */
+    private Integer sort;
 }

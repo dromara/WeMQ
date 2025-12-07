@@ -26,4 +26,7 @@ public class Customer {
     /** 客户的页面 */
     @TableField(exist=false)
     private transient List<MQPage> mqPages;
+
+    /** 排序 */
+    private Integer sort;
 }

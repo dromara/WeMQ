@@ -1,5 +1,6 @@
 package org.dromara.wemq.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.dromara.wemq.mapper.CustomerMapper;
@@ -37,7 +38,10 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
 
     @Override
     public List<Customer> getCustomers() {
-        return customerMapper.selectList(null);
+        LambdaQueryWrapper<Customer> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper
+                .orderByAsc(Customer::getSort);
+        return customerMapper.selectList(queryWrapper);
     }
 
     @Override

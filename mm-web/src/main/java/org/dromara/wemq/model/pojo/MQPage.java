@@ -49,4 +49,7 @@ public class MQPage {
 
     /** 页面状态 */
     private int status;
+
+    /** 排序 */
+    private Integer sort;
 }
